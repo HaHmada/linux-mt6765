@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Device Tree Source for Xiaomi Redmi 6A (cactus)
+ * SoC: MediaTek MT6765 / MT6761
+ */
+
+/dts-v1/;
+
+#include "mt6765.dtsi"
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+
+/ {
+	model = "Xiaomi Redmi 6A";
+	compatible = "xiaomi,cactus", "mediatek,mt6765";
+	chassis-type = "handset";
+
+	aliases {
+		serial0 = &uart0;
+	};
+
+	chosen {
+		stdout-path = "serial0:921600n8";
+		bootargs = "earlycon=uart8250,mmio32,0x11002000 console=tty0 loglevel=8";
+	};
+
+	memory@40000000 {
+		device_type = "memory";
+		reg = <0x0 0x40000000 0x0 0x80000000>;
+	};
+
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		ramoops@47c90000 {
+			compatible = "ramoops";
+			reg = <0x0 0x47c90000 0x0 0xe0000>;
+			record-size = <0x20000>;
+			console-size = <0x40000>;
+			ftrace-size = <0x10000>;
+			pmsg-size = <0x20000>;
+		};
+
+		sspm_reserved: sspm@40000000 {
+			compatible = "mediatek,reserve-memory-sspm_share";
+			no-map;
+			size = <0x0 0x510000>;
+			alignment = <0x0 0x10000>;
+			alloc-ranges = <0x0 0x40000000 0x0 0x60000000>;
+		};
+
+		scp_reserved: scp@40000000 {
+			compatible = "mediatek,reserve-memory-scp_share";
+			no-map;
+			size = <0x0 0x300000>;
+			alignment = <0x0 0x1000000>;
+			alloc-ranges = <0x0 0x40000000 0x0 0x50000000>;
+		};
+
+		consys_reserved: consys@40000000 {
+			compatible = "mediatek,consys-reserve-memory";
+			no-map;
+			size = <0x0 0x400000>;
+			alignment = <0x0 0x2000000>;
+			alloc-ranges = <0x0 0x40000000 0x0 0x90000000>;
+		};
+
+		tee_reserved: tee@40000000 {
+			compatible = "microtrust,shared_mem";
+			no-map;
+			size = <0x0 0x200000>;
+			alloc-ranges = <0x0 0x40000000 0x0 0x50000000>;
+		};
+	};
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&u2port {
+	status = "okay";
+};
+
+&usb2 {
+	status = "okay";
+	dr_mode = "peripheral";
+};
